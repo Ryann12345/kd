@@ -8,8 +8,6 @@ from PyQt5.QtGui import (QPainter, QColor, QPen, QBrush, QDrag,
 from game_model import Package, COLOR_CONFIG, WEIGHT_CONFIG, DESTINATION_CONFIG
 
 class PackageWidget(QFrame):
-    package_dropped = pyqtSignal(int, QPoint)
-    
     def __init__(self, package: Package, parent=None):
         super().__init__(parent)
         self.package = package
@@ -154,8 +152,6 @@ class PackageWidget(QFrame):
         super().mouseReleaseEvent(event)
 
 class ConveyorWidget(QFrame):
-    package_spawned = pyqtSignal()
-    
     def __init__(self, parent=None):
         super().__init__(parent)
         self._packages = {}
@@ -246,10 +242,12 @@ class ConveyorWidget(QFrame):
         if event.mimeData().hasText():
             event.acceptProposedAction()
     
+    def dragMoveEvent(self, event):
+        if event.mimeData().hasText():
+            event.acceptProposedAction()
+    
     def dropEvent(self, event):
-        package_id = int(event.mimeData().text())
-        self.package_dropped.emit(package_id, event.pos())
-        event.acceptProposedAction()
+        event.ignore()
 
 class SortingSlotWidget(QFrame):
     package_accepted = pyqtSignal(int, int)
